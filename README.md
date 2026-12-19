@@ -1,27 +1,94 @@
 # Mizu · Sui 自托管钱包
 
+[![License](https://img.shields.io/badge/license-MIT-3b82f6.svg)](LICENSE)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20(experimental)-3DDC84?logo=android&logoColor=white)](#未完成功能与已知限制)
+
 **Mizu**（日语「水」，与 Sui 同源）是一个面向 Android / iOS 的**非托管 Sui 钱包**，同时内置**原生区块浏览器**、**Move 合约工坊**、**SuiNS 域名管理**、**Cetus 兑换**和**新币行情（打狗）**。
 
 密钥始终留在你自己的设备上；读写链走 Sui 官方 GraphQL / gRPC，行情与成交直接取自链上事件。不接管资产、不保存助记词、不伪造数据。
 
 > Self-custodial Sui wallet with a native explorer and Move contract workshop. Keys never leave your device.
 
+当前版本：**4.9.22**（versionCode 67） · 许可证：[MIT](LICENSE)
+
 ---
 
 ## 目录
 
+- [功能状态](#功能状态)
 - [功能特性](#功能特性)
+- [数据来源与外部服务](#数据来源与外部服务)
 - [技术栈](#技术栈)
 - [项目结构](#项目结构)
 - [关键文件速查](#关键文件速查)
 - [快速开始](#快速开始)
 - [测试](#测试)
 - [安全模型](#安全模型)
-- [已知限制](#已知限制)
+- [未完成功能与已知限制](#未完成功能与已知限制)
 - [免责声明](#免责声明)
 - [赞助](#赞助)
 - [许可证](#许可证)
 - [贡献](#贡献)
+
+---
+
+## 功能状态
+
+先回答最实际的问题：**现在能做什么、什么还没做**。
+
+- ✅ 已实现：可以直接使用
+- ⚠️ 部分实现 / 有明确边界
+- ❌ 未实现：已明确不提供，或尚未开发
+
+### ✅ 已实现
+
+| 模块 | 现在可以做什么 |
+|---|---|
+| 钱包管理 | 创建钱包、导入助记词（BIP39 + SLIP-0010 ed25519）、观察地址；多钱包切换；切换或自动上锁时销毁签名器并关闭已打开页面 |
+| 签名与解锁 | Android 原生层 Ed25519 签名，私钥不进入 Dart 堆；指纹 / 图案是**解密因子**；安全键盘、敏感剪贴板处理、root / 越狱风险告知 |
+| 转账与收款 | SUI 与任意代币转账、扫码识别、收款码；可直接用 SuiNS 域名当收款地址；链上留言（`mizu::note`）；优先费与 gas 估算 |
+| 兑换 | 基于 Cetus 池的报价与下单：多池选优、滑点设置、价格影响提示 |
+| 资产与行情 | 总资产曲线、代币列表（价格 / 24h 涨跌）、代币详情（简介、行情卡、Cetus 流动池明细）、本地资料缓存（6 小时 TTL） |
+| 实时成交 | 订阅 Cetus `SwapEvent`，**8 秒轮询**；打开详情页先回填该池最近 50 笔链上成交 |
+| SuiNS 域名 | 域名列表与详情、链上实时报价（读 `PricingConfig`）、解析地址设置、反向解析、主域名、域名转账；注册 / 续费入口（付款跳转官方页） |
+| 多签 | 设备内 k-of-n 多签账户创建与多签转账：成员钱包需已在本机导入，可设成员权重与阈值 |
+| 新币板块（打狗） | 新币列表、详情、简易价格曲线、最近成交、买卖面板（走 Cetus 池）；列表 20 秒轮询 |
+| 区块浏览器 | 最新区块流、全网概览，交易 / 对象 / 地址 / 合约包 / Checkpoint 查询 |
+| Move 合约工坊 | 模板起步 → 编译 → 发布 → 调用；内置 Move 编译器（arm64-v8a / armeabi-v7a / x86_64） |
+| DApp 浏览器 | 内置 DApp 目录；WebView 注入 Wallet Standard 与旧版 `window.suiWallet`；签名请求区分来源（防 iframe 钓鱼） |
+| 网络与体验 | 主网 / 测试网 / 开发网切换、自定义节点与测速；中文 / 英文；深色主题设计系统 |
+
+### ⚠️ 部分实现 / 有使用边界
+
+| 功能 | 当前边界 |
+|---|---|
+| SuiNS 注册与续费 | 能查链上价格、选年限、查是否可注册；**付款**要跳转 SuiNS 官方页面，应用内不代付 |
+| 多签 | 只能在本机完成：需要把达到阈值的成员钱包导入本机后收集签名并发送；**没有**跨设备提案和远程收集签名 |
+| 价格图表 | 简易价格曲线（拖动读数、自动降采样）；历史 K 线来自打包行情快照，只有最新成交实时并入，**没有**专业指标与缩放手势 |
+| 流动性 / 深度 | 只统计 **Cetus 的 SUI 计价池**，不是全链深度 |
+| 新币板块 | 新币列表基于打包快照 + 轮询，不是全链新币发现器；数据覆盖取决于快照抓取范围 |
+| Move 编译器 | x86 等未内置 ABI 的架构自动退回「结构自检」，不能在机内编译 |
+| iOS | 仓库包含 `ios/` 工程，但未经过完整真机验证 |
+
+### ❌ 尚未实现
+
+| 功能 | 说明 |
+|---|---|
+| 应用内 SuiNS 注册 / 续费付款 | 两阶段 PTB（`init_registration` → `finalize_payment` → `register`）尚未封装，只做报价与跳转 |
+| 跨设备多签提案 | 没有链上提案对象、二维码收集签名、异步联合签名流程 |
+| 多级子域名（如 `a.b.sui`） | 官方 GraphQL 不解析多级名字，界面会明确提示不支持 |
+| 专业 K 线与指标 | MA / EMA / BOLL / VOL / MACD、拖拽缩放未接入当前页面；旧的 `launch_candlestick.dart` 保留但未被页面使用 |
+| 历史 K 线自动更新 | 历史数据是打包时的快照 `assets/onchain/markets.json`，不会自动更新 |
+| WebSocket 实时推送 | 成交、最新价、新币列表均为 HTTP 轮询（8 秒 / 20 秒），不是逐笔推送 |
+| 持有人数 / 市值 / 社交数据 | 没有做：Sui 上缺少可靠统计口径，宁可不显示也不估算 |
+| 更多 DEX 与计价池 | 未接入 Bluefin、Turbos 及 USDC 等非 SUI 计价池 |
+| 首页代币列表的流动性列 | 未做：列表只展示余额、价格、24h 涨跌；流动池深度在代币详情页 |
+| WalletConnect | 未做：DApp 交互仅限内置 WebView（Wallet Standard） |
+| 硬件钱包 | 未做：仅软件钱包 |
+| 云备份 / 助记词找回 | 不做：非托管设计，不上传、不托管助记词 |
+| x86 Move 编译器 | 未提供：`libmovec.so` 仅内置 arm64-v8a / armeabi-v7a / x86_64 |
+| 应用商店包 / 自动更新 | 未提供：仓库不含签名密钥，需自行构建与签名 |
 
 ---
 
@@ -31,14 +98,14 @@
 - **创建 / 导入 / 观察**：助记词（BIP39 + SLIP-0010 ed25519）导入、新建钱包、只读观察地址
 - **多钱包**：同时管理多个钱包，随时切换；切钱包或自动上锁时销毁签名器并关闭所有已打开的页面
 - **原生签名**：私钥在 Android 原生层完成签名，不进入 Dart 堆；平台通道不可用时退回可清零的内存签名器
-- **指纹 / 图案解锁**：指纹与图案不是"UI 门禁"，而是**解密密钥**——没有它解不开本地加密的助记词
+- **指纹 / 图案解锁**：指纹与图案不是「UI 门禁」，而是**解密密钥**——没有它解不开本地加密的助记词
 - **安全加固**：root / 越狱检测（只告知不锁死）、安全键盘、敏感剪贴板处理、明文流量禁用
 - **自定义代币与隐藏代币**：按 Coin Type 添加任意 Sui 代币，可隐藏不想看的资产
 
 ### 资产与行情
 - 资产总览、24h 涨跌、法币折算（跟随全局法币设置）
-- 代币详情：简介与元数据、行情卡、**Cetus 流动性池明细**（按储备排序、可展开、干涸池单列）、K 线 / 简易价格曲线
-- **实时成交**：订阅 Cetus 池的 `SwapEvent`，最近成交与最新价跟随链上更新
+- 代币详情：简介与元数据、行情卡、**Cetus 流动性池明细**（按储备排序、可展开、干涸池单列）、简易价格曲线
+- **实时成交**：订阅 Cetus 池的 `SwapEvent`，最近成交与最新价跟随链上更新（8 秒轮询 + 打开时回填最近 50 笔）
 - 本地资料缓存（`ProfileCache`，6 小时 TTL），二次打开秒开
 
 ### 转账与收款
@@ -54,13 +121,16 @@
 ### SuiNS 域名
 - 域名列表与详情、**链上实时报价**（读取 `PricingConfig`，3 位 / 4 位 / 5+ 位不同年费）、注册与续费入口
 - 域名转账、解析地址设置、反向解析与主域名
+- 注册 / 续费**付款**跳转官方页面完成，应用内不代付（见[功能状态](#功能状态)）
 
 ### 多签（Multisig）
-- 创建多签钱包、发起提案、联合签名与执行
+- **设备内多签**：由已导入本机的成员钱包 Ed25519 公钥按权重合成 k-of-n 多签账户
+- 多签转账：按成员收集分签名，凑齐阈值后合成并上链；可调成员权重与阈值
+- 不支持跨设备提案 / 远程收集签名
 
 ### 新币板块（Launchpad / 打狗）
 - 新币列表与详情：价格、涨跌、阶段、池子信息
-- 简易价格曲线（与资产详情同款交互）、**链上最近成交**回填与实时增量
+- 简易价格曲线、**链上最近成交**回填与实时增量
 - 买卖面板（金额、滑点、报价、签名确认）
 
 ### 区块浏览器
@@ -69,17 +139,35 @@
 
 ### Move 合约工坊
 - 模板起步 → 编译 → 发布 → 调用
-- **内置 Move 编译器**（`libmovec.so`，arm64 随包分发，离线可用，内置 Sui / MoveStdlib 框架源码）
+- **内置 Move 编译器**（`libmovec.so`，随包分发，离线可用，内置 Sui / MoveStdlib 框架源码）
 - 编译器不可用时自动退回结构自检，并给出下一步
 
 ### DApp 浏览器
-- 内置认证 DApp 目录，WebView 打开
-- 钱包注入与签名请求来源区分（防 iframe 钓鱼）
+- 内置 DApp 目录，WebView 打开
+- 注入 Wallet Standard 钱包接口（兼容旧版 `window.suiWallet`），签名请求区分来源（防 iframe 钓鱼）
+- 不支持 WalletConnect 与外部浏览器连接
 
 ### 体验
 - 深色主题设计系统、中 / 英文双语（`zh` / `en`）
 - 支持主网 / 测试网 / 开发网切换；节点测速与自定义节点
 - 页面转场只做水平位移，Tab 切换零缩放
+
+---
+
+## 数据来源与外部服务
+
+| 数据 | 来源 | 说明 |
+|---|---|---|
+| 链上读写 | Sui 官方 GraphQL（`graphql.{mainnet,testnet,devnet}.sui.io`）、gRPC / 全节点 | 可切换网络与自定义节点 |
+| Cetus 池子、报价、成交 | Cetus 链上 Pool 对象与 `SwapEvent` | 列表按池子储备排序；下单按活跃流动性；成交 8 秒轮询 |
+| SuiNS | SuiNS 链上记录、`PricingConfig`、GraphQL `nameRecord` / `address(name:)` | 解析目标为空时回落到 NFT 持有人 |
+| 历史 K 线 / 池子快照 | `assets/onchain/markets.json` | **发布时抓取的快照，非实时** |
+| 代币参考价 | Binance、Gate.io、CoinGecko 公共接口 | 只作 USD 参考价，界面按全局法币换算；拿不到时退回链上 SUI 计价 |
+| 代币图标、元数据 | 链上 `coinMetadata`、TrustWallet assets、jsDelivr 镜像 | 本地缓存 |
+| 法币汇率 | `open.er-api.com`、jsDelivr 的 `currency-api` 两个公开源（任一可达即用） | 断网时退回 SUI 原生计价，不造假汇率 |
+| Move 编译器 | 随包 `libmovec.so` | 由 [MystenLabs/sui](https://github.com/MystenLabs/sui) 的 Move 工具链（Apache-2.0）交叉编译 |
+
+第三方组件的许可说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。所有外部接口都只读取公开数据，不需要 API Key 或账号。
 
 ---
 
@@ -95,7 +183,7 @@
 | 扫码 / 二维码 | `mobile_scanner`、`qr_flutter` |
 | 浏览器 | `webview_flutter`、`url_launcher` |
 | 密码学 | `crypto`、`pointycastle`、`bip39_plus` |
-| 测试 | `flutter_test`（121 个测试文件，840 条通过） |
+| 测试 | `flutter_test`（121 个测试文件，840 条用例通过） |
 
 ---
 
@@ -123,7 +211,7 @@ mizu/
 │   │   │   launchpad_quote.dart / launchpad_pricing.dart /
 │   │   │   launchpad_indicators.dart 等                               # 新币板块数据与指标
 │   │   ├── move_compiler.dart / move_lint.dart / contracts.dart       # Move 合约工坊
-│   │   ├── multisig.dart            # 多签
+│   │   ├── multisig.dart            # 设备内多签
 │   │   ├── note_module.dart         # 链上留言（mizu::note Move 模块）
 │   │   ├── currency.dart / price_notation.dart / slippage.dart        # 法币与价格显示
 │   │   ├── tx_intent.dart / tx_kinds.dart / gas_estimate.dart /
@@ -131,8 +219,8 @@ mizu/
 │   │   └── onchain/                 # 链上数据层
 │   │       ├── market_snapshot.dart     # 打包的 DEX 行情快照
 │   │       ├── dex_market_repository.dart  # 行情仓储
-│   │       └── live_swap_feed.dart      # Cetus SwapEvent 实时成交流
-│   ├── screens/                     # 页面（首屏、发送、收款、兑换、域名、多签、
+│   │       └── live_swap_feed.dart      # Cetus SwapEvent 实时成交流（轮询）
+│   ├── screens/                     # 页面（钱包、发送、收款、兑换、域名、多签、
 │   │                                #   浏览器、合约工坊、DApp、设置等 20+ 页面）
 │   ├── widgets/                     # 通用组件与图表
 │   │   ├── common.dart / sheets.dart / motion.dart / liquid_tabs.dart
@@ -157,7 +245,7 @@ mizu/
 │   ├── app/src/main/java/.../SuiKeySigner.java   # 原生 Ed25519 签名器（种子可清零）
 │   ├── app/src/main/jniLibs/<abi>/libmovec.so    # 内置 Move 编译器（约 71MB）
 │   └── app/build.gradle.kts         # 签名配置（缺 key 时 fail-closed）
-├── ios/                             # iOS 工程（未经充分验证，见「已知限制」）
+├── ios/                             # iOS 工程（未经充分验证，见「未完成功能与已知限制」）
 ├── test/                            # 121 个测试文件 / 840 条用例
 ├── tool/                            # 开发与校验脚本
 │   ├── live_probe.dart              # 主网真机探针
@@ -167,6 +255,7 @@ mizu/
 │   └── gen_brand.py 等
 ├── docs/DEVLOG.md                   # 开发日志：逐版本改动、根因与踩坑记录
 ├── Mizu_任务模板.md                  # 内部迭代模板（开发辅助，可忽略）
+├── THIRD_PARTY_NOTICES.md           # 第三方组件与许可说明
 ├── pubspec.yaml                     # 依赖与版本（当前 4.9.22+67）
 ├── analysis_options.yaml
 ├── LICENSE
@@ -194,6 +283,7 @@ mizu/
 | 区块浏览器 | `lib/screens/explorer_screen.dart`、`detail_screen.dart` |
 | 链上留言 | `lib/core/note_module.dart` |
 | 多签 | `lib/core/multisig.dart`、`lib/screens/multisig_screen.dart` |
+| DApp 注入 | `lib/core/dapps.dart`、`lib/screens/dapp_screen.dart` |
 | 多语言文案 | `lib/l10n/` |
 | 设计系统 | `lib/theme/` |
 | 版本改动与踩坑记录 | `docs/DEVLOG.md` |
@@ -253,12 +343,14 @@ flutter build apk --release --split-per-abi
 # 静态检查
 flutter analyze
 
-# 全量测试（121 个文件 / 840 条通过，28 条按环境跳过）——不访问外网
+# 全量测试（121 个文件 / 840 条通过）——不访问外网
 flutter test
 
 # 主网真实探针（需要网络，会真实请求 Sui 主网）
 flutter test tool/live_probe.dart
 ```
+
+> 截图 golden 用例默认跳过，仅在 `flutter test --update-goldens` 时运行。
 
 测试覆盖：钱包加密与签名、SuiNS 定价、Cetus 池解析与实时成交流、行情快照、图表几何（头像轮廓与品牌 logo 逐点比对）、界面布局（含 320dp + 1.3x 字号不溢出）、性能回归等。
 
@@ -280,15 +372,21 @@ flutter test tool/live_probe.dart
 
 ---
 
-## 已知限制
+## 未完成功能与已知限制
 
-- **应用内域名付款注册未实现**：SuiNS 注册 / 续费页给出链上实时报价并跳转官方页面完成付款
-- **多级子域名**（如 `a.b.sui`）暂无解析支持，界面会明确提示
+完整的「已实现 / 部分实现 / 未实现」清单见前面的[功能状态](#功能状态)。这里补充使用边界与原因：
+
+- **SuiNS 付款**：应用只做链上报价、年限与可注册性检查；注册 / 续费付款需跳转 SuiNS 官方页面
+- **多级子域名**（如 `a.b.sui`）无解析支持，界面会明确提示
+- **多签是设备内多签**：成员钱包必须都已导入本机才能收集签名，不支持跨设备提案
+- **图表**：历史 K 线来自打包快照，跨版本不会自动更新；实时成交只并入曲线尾部；不提供 MA / BOLL / MACD 指标或拖拽缩放
+- **实时性是轮询**：成交与最新价每 8 秒轮询一次，新币列表每 20 秒一次，不是 WebSocket 推送
 - **持有人数、市值、社交数据**：Sui 上没有可靠口径，不显示、不估算
 - **流动性统计**只覆盖 Cetus 的 SUI 交易对，Bluefin / Turbos / USDC 计价池未接入
-- **历史 K 线**来自打包行情快照，跨版本不会自动更新；实时成交会并入曲线尾部
-- **Move 编译器**仅随包分发部分 ABI（见 `android/app/src/main/jniLibs/`），其余架构自动退回结构自检
-- **iOS** 工程目录保留，但尚未经过完整验证，可能需要自行补齐平台配置
+- **第三方接口依赖**：参考价、图标、汇率来自公开接口；不可用时退回链上 SUI 原生计价或显示「暂无报价」，不伪造数据
+- **Move 编译器**：仅随包分发 arm64-v8a / armeabi-v7a / x86_64，其余架构自动退回结构自检
+- **iOS**：工程目录保留，但尚未经过完整验证，可能需要自行补齐平台配置
+- **不提供签名安装包**：仓库不含签名密钥与预编译 APK，需自行构建；不提供自动更新
 - 本仓库不提供任何投资建议或收益承诺
 
 ---
@@ -320,7 +418,7 @@ flutter test tool/live_probe.dart
 
 ## 许可证
 
-本项目基于 [MIT License](LICENSE) 开源。
+本项目基于 [MIT License](LICENSE) 开源。第三方组件与商标归各自所有者，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 

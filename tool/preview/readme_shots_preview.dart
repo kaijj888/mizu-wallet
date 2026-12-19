@@ -8,8 +8,9 @@
 //   flutter test tool/preview/readme_shots_preview.dart --update-goldens
 // 产物：tool/preview/out/readme_*.png (780×1688)
 
+// ignore_for_file: invalid_use_of_visible_for_testing_member
+
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

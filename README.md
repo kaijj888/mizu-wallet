@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/license-MIT-3b82f6.svg)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20(experimental)-3DDC84?logo=android&logoColor=white)](#未完成功能与已知限制)
+[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20experimental-3DDC84?logo=android&logoColor=white)](#未完成功能与已知限制)
 
 **Mizu**（日语「水」，与 Sui 同源）是一个面向 Android / iOS 的**非托管 Sui 钱包**，同时内置**原生区块浏览器**、**Move 合约工坊**、**SuiNS 域名管理**、**Cetus 兑换**和**新币行情（打狗）**。
 

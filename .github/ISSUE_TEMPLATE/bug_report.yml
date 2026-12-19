@@ -1,0 +1,94 @@
+name: Bug report
+description: Report something that is broken (not a security vulnerability).
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **do not** include mnemonics, private keys, keystore files, or unredacted wallet screenshots.
+        For security vulnerabilities, do not open a public issue — contact the maintainer privately first.
+  - type: input
+    id: version
+    attributes:
+      label: Mizu version
+      description: From Settings / Releases (e.g. 4.9.22, versionCode 67)
+      placeholder: "4.9.22"
+    validations:
+      required: true
+  - type: dropdown
+    id: apk
+    attributes:
+      label: Which APK / environment
+      options:
+        - arm64-v8a APK
+        - armeabi-v7a APK
+        - x86_64 APK
+        - universal APK
+        - Built from source (flutter run / flutter build)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device & Android version
+      placeholder: "e.g. Pixel 7, Android 14"
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options:
+        - Sui Mainnet
+        - Sui Testnet
+        - Sui Devnet
+        - Not chain-related
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Wallet / onboarding / unlock / signing
+        - Send / receive / notes
+        - Swap (Cetus)
+        - Token detail / charts / live trades
+        - SuiNS domains
+        - Multisig
+        - Block explorer
+        - Move workshop
+        - DApp browser
+        - Launchpad ("打狗", work in progress)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Screenshots (with sensitive data hidden), error text, transaction digest if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Logs, whether it reproduces consistently, etc.

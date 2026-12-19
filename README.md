@@ -2,23 +2,31 @@
 
 [![License](https://img.shields.io/badge/license-MIT-3b82f6.svg)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20experimental-3DDC84?logo=android&logoColor=white)](#未完成功能与已知限制)
+[![Android APK](https://img.shields.io/badge/Android-APK%20download-3DDC84?logo=android&logoColor=white)](https://github.com/kaijj888/mizu-wallet/releases/latest)
+[![Version](https://img.shields.io/badge/version-4.9.22-5aa0ff.svg)](https://github.com/kaijj888/mizu-wallet/releases)
 
-**Mizu**（日语「水」，与 Sui 同源）是一个面向 Android / iOS 的**非托管 Sui 钱包**，同时内置**原生区块浏览器**、**Move 合约工坊**、**SuiNS 域名管理**、**Cetus 兑换**和**新币行情（打狗）**。
+**简体中文** · [English](README.en.md)
+
+![Mizu — Sui 自托管钱包](docs/images/hero.png)
+
+**Mizu**（日语「水」，与 Sui 同源）是一个面向 Android / iOS 的**非托管 Sui 钱包**，同时内置**原生区块浏览器**、**Move 合约工坊**、**SuiNS 域名管理**、**Cetus 兑换**和新币板块（打狗，开发中）。
 
 密钥始终留在你自己的设备上；读写链走 Sui 官方 GraphQL / gRPC，行情与成交直接取自链上事件。不接管资产、不保存助记词、不伪造数据。
 
 > Self-custodial Sui wallet with a native explorer and Move contract workshop. Keys never leave your device.
 
-当前版本：**4.9.22**（versionCode 67） · 许可证：[MIT](LICENSE)
+当前版本：**4.9.22**（versionCode 67） · 许可证：[MIT](LICENSE) · 开发者文档：[架构](docs/ARCHITECTURE.zh-CN.md) / [贡献指南](CONTRIBUTING.md)
 
 ---
 
 ## 目录
 
+- [下载安装](#下载安装)
 - [功能状态](#功能状态)
+- [界面预览](#界面预览)
 - [功能特性](#功能特性)
 - [数据来源与外部服务](#数据来源与外部服务)
+- [开发者文档](#开发者文档)
 - [技术栈](#技术栈)
 - [项目结构](#项目结构)
 - [关键文件速查](#关键文件速查)
@@ -26,16 +34,39 @@
 - [测试](#测试)
 - [安全模型](#安全模型)
 - [未完成功能与已知限制](#未完成功能与已知限制)
-- [免责声明](#免责声明)
 - [赞助](#赞助)
 - [许可证](#许可证)
 - [贡献](#贡献)
 
 ---
 
+## 下载安装
+
+无需自行编译，直接下载预构建 APK：
+
+**[前往 Releases 下载 APK](https://github.com/kaijj888/mizu-wallet/releases/latest)**
+
+| 文件 | 架构（ABI） | 大小 | 适合谁 |
+|---|---|---|---|
+| `Mizu-4.9.22-android-arm64-v8a.apk` | arm64-v8a | 29.1 MB | **推荐**：绝大多数近年安卓手机 |
+| `Mizu-4.9.22-android-universal.apk` | 全架构（arm64-v8a + armeabi-v7a + x86_64） | 73 MB | 不确定自己设备架构时选它，一个包通吃 |
+| `Mizu-4.9.22-android-armeabi-v7a.apk` | armeabi-v7a（32 位） | 27.6 MB | 较老的 32 位安卓设备 |
+| `Mizu-4.9.22-android-x86_64.apk` | x86_64 | 30.9 MB | 安卓模拟器 / x86 平板 |
+
+- 包名：`com.mizu.mizu_wallet` · versionName `4.9.22`（universal versionCode 67；ABI 分包由构建工具加架构前缀）
+- 签名证书 SHA-256：`7c51af4b0989ad45ac1273d7ad891725fcbe793a07c073a8207764f98e1e4ffd`（四个包使用同一张证书 `CN=Mizu Wallet`）
+- 安装方式：允许浏览器/文件管理器「安装未知应用」；首次安装可能出现 Play Protect 的「未知开发者」提示，这是自签名 APK 的正常现象，可先核对上面的证书指纹
+- 每个 Release 页面附带对应 APK 的 SHA-256 校验值
+- 应用**没有**应用内自动更新；新版本请回到 Releases 下载覆盖安装（同一签名可保留数据）
+- 这是自托管钱包：安装后请立刻备份助记词，**不要**向任何人泄露
+
+---
+
 ## 功能状态
 
 先回答最实际的问题：**现在能做什么、什么还没做**。
+
+> 真机状态：除**新币板块（打狗）仍在开发中**外，钱包、转账、收款、兑换、SuiNS、多签、区块浏览器、Move 工坊、DApp 浏览器均已由维护者在真机测试，可正常使用。
 
 - ✅ 已实现：可以直接使用
 - ⚠️ 部分实现 / 有明确边界
@@ -53,21 +84,20 @@
 | 实时成交 | 订阅 Cetus `SwapEvent`，**8 秒轮询**；打开详情页先回填该池最近 50 笔链上成交 |
 | SuiNS 域名 | 域名列表与详情、链上实时报价（读 `PricingConfig`）、解析地址设置、反向解析、主域名、域名转账；注册 / 续费入口（付款跳转官方页） |
 | 多签 | 设备内 k-of-n 多签账户创建与多签转账：成员钱包需已在本机导入，可设成员权重与阈值 |
-| 新币板块（打狗） | 新币列表、详情、简易价格曲线、最近成交、买卖面板（走 Cetus 池）；列表 20 秒轮询 |
-| 区块浏览器 | 最新区块流、全网概览，交易 / 对象 / 地址 / 合约包 / Checkpoint 查询 |
+| 区块浏览器 | 最新区块流、全网概览，交易 / 对象 / 地址 / 合约包 / Checkpoint 查询（本项目原生实现，非第三方网页套壳） |
 | Move 合约工坊 | 模板起步 → 编译 → 发布 → 调用；内置 Move 编译器（arm64-v8a / armeabi-v7a / x86_64） |
 | DApp 浏览器 | 内置 DApp 目录；WebView 注入 Wallet Standard 与旧版 `window.suiWallet`；签名请求区分来源（防 iframe 钓鱼） |
 | 网络与体验 | 主网 / 测试网 / 开发网切换、自定义节点与测速；中文 / 英文；深色主题设计系统 |
 
-### ⚠️ 部分实现 / 有使用边界
+### ⚠️ 部分实现 / 开发中
 
 | 功能 | 当前边界 |
 |---|---|
+| **新币板块（打狗 / Launchpad）** | **开发中，未定稿**：列表、详情、简易曲线、最近成交与买卖面板已有草稿，但尚在迭代，不保证可用或数据完整；日常使用请先不依赖这一模块 |
 | SuiNS 注册与续费 | 能查链上价格、选年限、查是否可注册；**付款**要跳转 SuiNS 官方页面，应用内不代付 |
 | 多签 | 只能在本机完成：需要把达到阈值的成员钱包导入本机后收集签名并发送；**没有**跨设备提案和远程收集签名 |
 | 价格图表 | 简易价格曲线（拖动读数、自动降采样）；历史 K 线来自打包行情快照，只有最新成交实时并入，**没有**专业指标与缩放手势 |
 | 流动性 / 深度 | 只统计 **Cetus 的 SUI 计价池**，不是全链深度 |
-| 新币板块 | 新币列表基于打包快照 + 轮询，不是全链新币发现器；数据覆盖取决于快照抓取范围 |
 | Move 编译器 | x86 等未内置 ABI 的架构自动退回「结构自检」，不能在机内编译 |
 | iOS | 仓库包含 `ios/` 工程，但未经过完整真机验证 |
 
@@ -88,7 +118,22 @@
 | 硬件钱包 | 未做：仅软件钱包 |
 | 云备份 / 助记词找回 | 不做：非托管设计，不上传、不托管助记词 |
 | x86 Move 编译器 | 未提供：`libmovec.so` 仅内置 arm64-v8a / armeabi-v7a / x86_64 |
-| 应用商店包 / 自动更新 | 未提供：仓库不含签名密钥，需自行构建与签名 |
+| 应用内自动更新 | 未提供：通过 GitHub Releases 手动下载新版覆盖安装 |
+
+---
+
+## 界面预览
+
+![界面预览：兑换、区块浏览器、打狗平台（开发中）、DApp 浏览器](docs/images/showcase.png)
+
+> 截图使用示例数据，仅展示界面；实际数值以链上为准。
+
+<p>
+<img src="docs/images/suins.png" alt="SuiNS 域名详情" width="270">
+<img src="docs/images/token-market.png" alt="代币市场深度（Cetus 流动池）" width="270">
+</p>
+
+左：SuiNS 域名详情（解析地址、主域名、转账） · 右：代币详情里的 Cetus 多池市场深度（按储备排序，可展开）
 
 ---
 
@@ -128,10 +173,11 @@
 - 多签转账：按成员收集分签名，凑齐阈值后合成并上链；可调成员权重与阈值
 - 不支持跨设备提案 / 远程收集签名
 
-### 新币板块（Launchpad / 打狗）
-- 新币列表与详情：价格、涨跌、阶段、池子信息
-- 简易价格曲线、**链上最近成交**回填与实时增量
-- 买卖面板（金额、滑点、报价、签名确认）
+### 新币板块（Launchpad / 打狗）— 开发中
+- 新币列表与详情：价格、涨跌、阶段、池子信息（草稿）
+- 简易价格曲线、链上最近成交回填与实时增量（草稿）
+- 买卖面板（金额、滑点、报价、签名确认）（草稿）
+- **状态：开发中，未完成**，见[功能状态](#功能状态)
 
 ### 区块浏览器
 - 最新区块流（实时）、全网概览（SUI 价格、TPS、交易量）
@@ -168,6 +214,17 @@
 | Move 编译器 | 随包 `libmovec.so` | 由 [MystenLabs/sui](https://github.com/MystenLabs/sui) 的 Move 工具链（Apache-2.0）交叉编译 |
 
 第三方组件的许可说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。所有外部接口都只读取公开数据，不需要 API Key 或账号。
+
+---
+
+## 开发者文档
+
+| 文档 | 内容 |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [中文版](docs/ARCHITECTURE.zh-CN.md) | 架构总览、模块职责、签名/解锁流程、链上数据流、扩展点 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 开发环境、构建、测试、代码约定、PR 检查清单 |
+| [docs/DEVLOG.md](docs/DEVLOG.md) | 逐版本改动、根因分析与踩坑记录（中文） |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 第三方组件与许可 |
 
 ---
 
@@ -209,7 +266,7 @@ mizu/
 │   │   │   profile_cache.dart / coin_inspect.dart                     # 代币资料与缓存
 │   │   ├── launchpad_models.dart / launchpad_repository.dart /
 │   │   │   launchpad_quote.dart / launchpad_pricing.dart /
-│   │   │   launchpad_indicators.dart 等                               # 新币板块数据与指标
+│   │   │   launchpad_indicators.dart 等                               # 新币板块（开发中）
 │   │   ├── move_compiler.dart / move_lint.dart / contracts.dart       # Move 合约工坊
 │   │   ├── multisig.dart            # 设备内多签
 │   │   ├── note_module.dart         # 链上留言（mizu::note Move 模块）
@@ -245,21 +302,26 @@ mizu/
 │   ├── app/src/main/java/.../SuiKeySigner.java   # 原生 Ed25519 签名器（种子可清零）
 │   ├── app/src/main/jniLibs/<abi>/libmovec.so    # 内置 Move 编译器（约 71MB）
 │   └── app/build.gradle.kts         # 签名配置（缺 key 时 fail-closed）
-├── ios/                             # iOS 工程（未经充分验证，见「未完成功能与已知限制」）
+├── ios/                             # iOS 工程（未经充分验证）
 ├── test/                            # 121 个测试文件 / 840 条用例
 ├── tool/                            # 开发与校验脚本
 │   ├── live_probe.dart              # 主网真机探针
-│   ├── preview/                     # 预览出图脚本与 golden
+│   ├── preview/                     # 预览出图脚本（含 readme_shots_preview.dart）
+│   ├── gen_readme_images.py         # README 头图 / 展示墙 / 赞助图生成
 │   ├── probe/ / signer_vectors/     # 链上与签名向量校验
 │   ├── release.sh / build_apk_by_abi.sh / build_movec.sh
 │   └── gen_brand.py 等
-├── docs/DEVLOG.md                   # 开发日志：逐版本改动、根因与踩坑记录
-├── Mizu_任务模板.md                  # 内部迭代模板（开发辅助，可忽略）
+├── docs/
+│   ├── ARCHITECTURE.md / ARCHITECTURE.zh-CN.md  # 架构文档（英文 / 中文）
+│   ├── DEVLOG.md                    # 开发日志（中文）
+│   └── images/                      # README 配图（hero / showcase / sponsor 等）
+├── .github/                         # Issue / PR 模板
+├── README.md / README.en.md         # 中文 / 英文说明
+├── CONTRIBUTING.md                  # 贡献指南
 ├── THIRD_PARTY_NOTICES.md           # 第三方组件与许可说明
 ├── pubspec.yaml                     # 依赖与版本（当前 4.9.22+67）
 ├── analysis_options.yaml
-├── LICENSE
-└── README.md
+└── LICENSE
 ```
 
 ---
@@ -278,7 +340,7 @@ mizu/
 | 兑换与 Cetus 池 | `lib/core/cetus_pools.dart`、`cetus_swap.dart`、`lib/screens/swap_screen.dart` |
 | 代币详情与实时成交 | `lib/screens/asset_detail_screen.dart`、`lib/core/onchain/live_swap_feed.dart` |
 | 图表 | `lib/widgets/price_chart.dart`、`launch_simple_chart.dart` |
-| 新币（打狗）详情 | `lib/core/launchpad_*.dart`、`lib/screens/launch_detail_screen.dart` |
+| 新币（打狗）详情（开发中） | `lib/core/launchpad_*.dart`、`lib/screens/launch_detail_screen.dart` |
 | Move 合约工坊 | `lib/core/move_compiler.dart`、`lib/screens/contract_*.dart` |
 | 区块浏览器 | `lib/screens/explorer_screen.dart`、`detail_screen.dart` |
 | 链上留言 | `lib/core/note_module.dart` |
@@ -354,7 +416,7 @@ flutter test tool/live_probe.dart
 
 测试覆盖：钱包加密与签名、SuiNS 定价、Cetus 池解析与实时成交流、行情快照、图表几何（头像轮廓与品牌 logo 逐点比对）、界面布局（含 320dp + 1.3x 字号不溢出）、性能回归等。
 
-`tool/preview/` 下是预览出图脚本（`flutter test tool/preview/xxx.dart --update-goldens`）；`tool/probe/` 下是针对主网的验证脚本。
+`tool/preview/` 下是预览出图脚本（`flutter test tool/preview/xxx.dart --update-goldens`）；`tool/preview/readme_shots_preview.dart` 生成 README 截图；`tool/gen_readme_images.py` 合成头图与赞助图。
 
 ---
 
@@ -370,12 +432,15 @@ flutter test tool/live_probe.dart
 
 > 任何钱包软件都无法防御已完全控制你设备的人。请从官方渠道下载安装包，并妥善备份助记词。
 
+详细的签名与解密流程见 [docs/ARCHITECTURE.zh-CN.md](docs/ARCHITECTURE.zh-CN.md)。
+
 ---
 
 ## 未完成功能与已知限制
 
 完整的「已实现 / 部分实现 / 未实现」清单见前面的[功能状态](#功能状态)。这里补充使用边界与原因：
 
+- **新币板块（打狗）开发中**：相关页面与数据逻辑仍在迭代，可能不完整或变动，不属于当前可依赖的功能
 - **SuiNS 付款**：应用只做链上报价、年限与可注册性检查；注册 / 续费付款需跳转 SuiNS 官方页面
 - **多级子域名**（如 `a.b.sui`）无解析支持，界面会明确提示
 - **多签是设备内多签**：成员钱包必须都已导入本机才能收集签名，不支持跨设备提案
@@ -386,25 +451,20 @@ flutter test tool/live_probe.dart
 - **第三方接口依赖**：参考价、图标、汇率来自公开接口；不可用时退回链上 SUI 原生计价或显示「暂无报价」，不伪造数据
 - **Move 编译器**：仅随包分发 arm64-v8a / armeabi-v7a / x86_64，其余架构自动退回结构自检
 - **iOS**：工程目录保留，但尚未经过完整验证，可能需要自行补齐平台配置
-- **不提供签名安装包**：仓库不含签名密钥与预编译 APK，需自行构建；不提供自动更新
+- **发布方式**：通过 GitHub Releases 手动下载 APK，无应用内自动更新；仓库不含签名密钥，自建请使用自己的 keystore
 - 本仓库不提供任何投资建议或收益承诺
-
----
-
-## 免责声明
-
-本项目是**开源自托管钱包软件**，按「现状」提供，不附带任何明示或暗示的担保。
-
-- 你对自己的助记词、私钥和链上资产负全部责任；请勿向任何人泄露助记词或私钥
-- 使用测试网 / 开发网时不要导入主网主力资产
-- 新币、兑换、域名等链上操作均有风险，请自行研究并确认交易内容后再签名
-- 本项目不是投资、法律或税务建议
 
 ---
 
 ## 赞助
 
-如果 Mizu 对你有帮助，可以通过 **Sui 主网（SUI）** 赞助：
+如果 Mizu 对你有帮助，欢迎通过 **Sui 主网（SUI）** 赞助：
+
+![赞助 Mizu / Sponsor Mizu](docs/images/sponsor.png)
+
+地址（可复制）：
+
+<h3><code>0x243b9802c44cd41024dfa3082e72681e9736d7b4338de9890d78d1aabdbae1a3</code></h3>
 
 ```text
 0x243b9802c44cd41024dfa3082e72681e9736d7b4338de9890d78d1aabdbae1a3
@@ -412,6 +472,7 @@ flutter test tool/live_probe.dart
 
 - 网络：**Sui Mainnet**
 - 币种：**仅 SUI**
+- 上方二维码内容与地址完全一致（生成脚本自带解码校验）
 - 转账前请再次核对地址（链上转账不可撤销）；请勿发送其他网络或其他币种的资产
 
 ---
@@ -424,7 +485,7 @@ flutter test tool/live_probe.dart
 
 ## 贡献
 
-欢迎提交 Issue 和 Pull Request：
+欢迎提交 Issue 和 Pull Request，参与前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)：
 
 1. Fork 本仓库并创建分支
 2. 修改后运行 `flutter analyze` 与 `flutter test`，确保全部通过

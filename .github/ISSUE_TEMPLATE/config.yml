@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Download latest APK
+    url: https://github.com/kaijj888/mizu-wallet/releases/latest
+    about: Prebuilt Android APKs and SHA-256 checksums.
+  - name: Architecture & contributing docs
+    url: https://github.com/kaijj888/mizu-wallet/blob/main/CONTRIBUTING.md
+    about: Read this before opening a PR.

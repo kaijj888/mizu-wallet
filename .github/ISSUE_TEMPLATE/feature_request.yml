@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest an improvement or a new feature.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, check `README.md` / `README.en.md` → **Feature Status**: some things are intentionally not done
+        (e.g. in-app SuiNS payment, cross-device multisig, WalletConnect, holder counts, cloud backup).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like. Screenshots or sketches help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Which area?
+      options:
+        - Wallet / security
+        - Send / receive
+        - Swap (Cetus)
+        - Markets / token detail / charts
+        - SuiNS domains
+        - Multisig
+        - Block explorer
+        - Move workshop
+        - DApp browser
+        - Launchpad ("打狗", work in progress)
+        - Docs / tooling
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: contributing
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a PR for this

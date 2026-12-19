@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      启动页背景：品牌深蓝（而不是近黑的 #05070D）。
+      近黑在部分屏幕上调会显出灰绿，和蓝底白水滴的品牌调性不搭。
+    -->
+    <color name="ic_launcher_background">#1C5CD6</color>
+    <color name="launch_background">#0B1220</color>
+</resources>

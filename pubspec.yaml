@@ -1,0 +1,75 @@
+name: mizu_wallet
+description: Mizu — 自托管 Sui 钱包 + 原生区块浏览器 + Move 合约工坊（Android / iOS）。
+publish_to: "none"
+version: 4.9.22+67
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.6.0
+  crypto: ^3.0.6
+  pointycastle: ^4.0.0
+  bip39_plus: ^1.1.1
+  sui_dart: ^0.12.0
+  flutter_secure_storage: ^10.0.0
+  shared_preferences: ^2.5.3
+  qr_flutter: ^4.1.0
+  intl: ^0.20.2
+  local_auth: ^2.3.0
+  webview_flutter: ^4.13.0
+  url_launcher: ^6.3.3
+  mobile_scanner: ^7.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/app_icon.png"
+  adaptive_icon_background: "#05070D"
+  adaptive_icon_foreground: "assets/app_icon_foreground.png"
+  remove_alpha_ios: true
+
+flutter:
+  uses-material-design: true
+  fonts:
+    # 3.6KB 子集字体，只含 `0-9 . , - +` 和下标数字 `₀-₉`。
+    #
+    # 为什么需要它：`0.0₅8086` 这种小额价格记法要用 U+2080–2089，而
+    # Noto Sans SC / Noto Sans CJK 全系 cmap 里**没有**这几个码位（已用
+    # fontTools 逐个查过），主字体渲染时会退化成豆腐块。把它挂到全局
+    # `fontFamilyFallback` 的第二位，任何 Text 都能兜住 —— 核心展示位
+    # （详情页价格、卡片、图表轴）仍然走自绘下标的 `PriceText`，
+    # 这个字体只负责「没换成 PriceText 的地方也不要出方块」。
+    - family: MizuSubscript
+      fonts:
+        - asset: assets/fonts/MizuSubscript.ttf
+  assets:
+    # 注意：`- assets/` 只包含该目录下的直接文件，子目录必须单独声明，
+    # 否则品牌 Logo 与代币图标不会被打包，运行时只能看到兜底渐变/首字母。
+    - assets/
+    - assets/brand/
+    - assets/coins/
+    # 链上真实行情快照（Cetus SwapEvent 聚合出的 OHLCV）。
+    - assets/onchain/
+    # 内嵌 Move 编译器需要的 Sui 框架源码（离线编译用）。
+    # Flutter 只打包「直接位于该目录」的文件，所以每层子目录都要单独列出。
+    - assets/move/
+    - assets/move/move-stdlib/
+    - assets/move/move-stdlib/sources/
+    - assets/move/sui-framework/
+    - assets/move/sui-framework/sources/
+    - assets/move/sui-framework/sources/crypto/
+    - assets/move/sui-framework/sources/kiosk/
+    - assets/move/sui-framework/sources/registries/
+    - assets/move/sui-framework/sources/test/

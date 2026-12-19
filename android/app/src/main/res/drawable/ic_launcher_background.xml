@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  自适应图标背景层：品牌蓝斜向渐变。
+
+  之前这里是深蓝黑渐变（#1B3355 → #07090D），配上深蓝水滴主体，
+  桌面上的 App 图标看起来「灰灰的」——和 App 内创建钱包页那个
+  蓝底白水滴的 logo 完全不是一个东西。
+
+  现在背景层与前景层拼起来 = 品牌蓝底 + 白水滴，
+  和 App 内的 logo.png 完全一致。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_bg" />
+</layer-list>

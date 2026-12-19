@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "0x482e300d795c0566e1130c10a53f4d3b7b7549adb6a1a4f13a82ac77be931629::fastmoon::FASTMOON": {
+   "symbol": "FASTMOON",
+   "name": "FASTMOON",
+   "decimals": 9,
+   "supply": "1000000000000000000"
+  },
+  "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI": {
+   "symbol": "SUI",
+   "name": "Sui",
+   "decimals": 9,
+   "supply": "10000000000000000000"
+  },
+  "0x5ffe80c90a653e3ca056fd3926987bf3e8068ca21528bb4fdbc4d487cc152dad::jackson::JACKSON": {
+   "symbol": "JACKSON",
+   "name": "JACKSON",
+   "decimals": 8,
+   "supply": "999999999900000000"
+  },
+  "0xf22da9a24ad027cccb5f2d496cbe91de953d363513db08a3a734d361c7c17503::LOFI::LOFI": {
+   "symbol": "LOFI",
+   "name": "LOFI",
+   "decimals": 9,
+   "supply": "1000000000000000000"
+  },
+  "0x8993129d72e733985f7f1a00396cbd055bad6f817fee36576ce483c8bbb8b87b::sudeng::SUDENG": {
+   "symbol": "HIPPO",
+   "name": "sudeng",
+   "decimals": 9,
+   "supply": "10000000000000000000"
+  },
+  "0x5145494a5f5100e645e4b0aa950fa6b68f614e8c59e17bc5ded3495123a79178::ns::NS": {
+   "symbol": "NS",
+   "name": "SuiNS Token",
+   "decimals": 6,
+   "supply": "500000000000000"
+  }
+ },
+ "rows": [
+  {
+   "pool": "0x52291350afb5c6b4e3a66129e454793b23eb1aad02fa8be665a8669648a1c627",
+   "sym": "FASTMOON",
+   "a": "0x482e300d795c0566e1130c10a53f4d3b7b7549adb6a1a4f13a82ac77be931629::fastmoon::FASTMOON",
+   "b": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+   "ra": 792259595117233275,
+   "rb": 9998041917003,
+   "fee": 1
+  },
+  {
+   "pool": "0xdcd97bb5d843844a6debf28b774488f20d46bc645ac0afbb6f1ebb8d38a9e19b",
+   "sym": "JACKSON",
+   "a": "0x5ffe80c90a653e3ca056fd3926987bf3e8068ca21528bb4fdbc4d487cc152dad::jackson::JACKSON",
+   "b": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+   "ra": 7587849446151881,
+   "rb": 46922394792174,
+   "fee": 25
+  },
+  {
+   "pool": "0xd6918afa64d432b84b48088d165b0dda0b7459463a7d66365f7ff890cae22d2d",
+   "sym": "LOFI",
+   "a": "0xf22da9a24ad027cccb5f2d496cbe91de953d363513db08a3a734d361c7c17503::LOFI::LOFI",
+   "b": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+   "ra": 2317946373249307,
+   "rb": 22326371519308,
+   "fee": 25
+  },
+  {
+   "pool": "0xb785e6eed355c1f8367c06d2b0cb9303ab167f8359a129bb003891ee54c6fce0",
+   "sym": "HIPPO",
+   "a": "0x8993129d72e733985f7f1a00396cbd055bad6f817fee36576ce483c8bbb8b87b::sudeng::SUDENG",
+   "b": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+   "ra": 615156338448226393,
+   "rb": 185818121997486,
+   "fee": 25
+  },
+  {
+   "pool": "0x763f63cbada3a932c46972c6c6dcf1abd8a9a73331908a1d7ef24c2232d85520",
+   "sym": "NS",
+   "a": "0x5145494a5f5100e645e4b0aa950fa6b68f614e8c59e17bc5ded3495123a79178::ns::NS",
+   "b": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+   "ra": 1598799248544,
+   "rb": 13709469704000,
+   "fee": 25
+  }
+ ]
+}

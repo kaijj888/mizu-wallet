@@ -59,3 +59,9 @@ android/local.properties
 ios/Pods/
 ios/.symlinks/
 **/*.hprof
+
+# 子工程构建产物（根 /build/ 不会覆盖到这些目录）
+android/.gradle/
+android/build/
+android/app/build/
+ios/build/
